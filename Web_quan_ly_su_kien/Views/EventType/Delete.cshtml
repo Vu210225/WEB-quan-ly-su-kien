@@ -1,0 +1,36 @@
+@model Web_quan_ly_su_kien.Models.EventType
+
+@{
+    ViewData["Title"] = "Xóa loại sự kiện";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold text-danger mb-3">Xóa loại sự kiện</h1>
+
+                <div class="alert alert-warning py-2 small" role="alert">
+                    Bạn có chắc chắn muốn xóa loại sự kiện này không? Các sự kiện thuộc loại này cũng sẽ bị xóa.
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Code)</dt>
+                    <dd class="col-sm-8"><span class="badge bg-dark">@Model.Code</span></dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">Số sự kiện</dt>
+                    <dd class="col-sm-8">@(Model.Events?.Count ?? 0) sự kiện</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@Model.Code" />
+                    <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

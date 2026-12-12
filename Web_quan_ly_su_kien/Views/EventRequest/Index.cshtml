@@ -1,0 +1,156 @@
+@model IEnumerable<Web_quan_ly_su_kien.Models.EventRequest>
+
+@{
+    ViewData["Title"] = "Xét duyệt yêu cầu sự kiện";
+    string currentStatus = ViewBag.Status as string ?? "Pending";
+    string currentType = ViewBag.RequestType as string ?? "";
+    int pendingCount = ViewBag.PendingCount ?? 0;
+    int approvedCount = ViewBag.ApprovedCount ?? 0;
+    int rejectedCount = ViewBag.RejectedCount ?? 0;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Xét duyệt yêu cầu từ người dùng</h1>
+        <small class="text-muted">Phê duyệt hoặc từ chối yêu cầu thêm, sửa, xóa sự kiện</small>
+    </div>
+    <a asp-action="UserEvents" class="btn btn-outline-primary">Theo dõi SK người dùng thêm</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show py-2" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0 mb-3">
+    <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group">
+            <a asp-action="Index" asp-route-status="Pending" asp-route-requestType="@currentType"
+               class="btn @(currentStatus == "Pending" ? "btn-warning text-dark fw-semibold" : "btn-outline-secondary")">
+                Chờ duyệt (@pendingCount)
+            </a>
+            <a asp-action="Index" asp-route-status="Approved" asp-route-requestType="@currentType"
+               class="btn @(currentStatus == "Approved" ? "btn-success" : "btn-outline-secondary")">
+                Đã duyệt (@approvedCount)
+            </a>
+            <a asp-action="Index" asp-route-status="Rejected" asp-route-requestType="@currentType"
+               class="btn @(currentStatus == "Rejected" ? "btn-danger" : "btn-outline-secondary")">
+                Từ chối (@rejectedCount)
+            </a>
+            <a asp-action="Index" asp-route-status="All" asp-route-requestType="@currentType"
+               class="btn @(currentStatus == "All" ? "btn-primary" : "btn-outline-secondary")">
+                Tất cả
+            </a>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small">Loại yêu cầu:</span>
+            <div class="btn-group btn-group-sm" role="group">
+                <a asp-action="Index" asp-route-status="@currentStatus" asp-route-requestType=""
+                   class="btn @(string.IsNullOrEmpty(currentType) ? "btn-dark" : "btn-outline-secondary")">Tất cả</a>
+                <a asp-action="Index" asp-route-status="@currentStatus" asp-route-requestType="Create"
+                   class="btn @(currentType == "Create" ? "btn-success" : "btn-outline-secondary")">Thêm mới</a>
+                <a asp-action="Index" asp-route-status="@currentStatus" asp-route-requestType="Edit"
+                   class="btn @(currentType == "Edit" ? "btn-warning text-dark" : "btn-outline-secondary")">Chỉnh sửa</a>
+                <a asp-action="Index" asp-route-status="@currentStatus" asp-route-requestType="Delete"
+                   class="btn @(currentType == "Delete" ? "btn-danger" : "btn-outline-secondary")">Xóa</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 110px;">Loại YC</th>
+                    <th style="width: 100px;">Mã SK</th>
+                    <th>Nội dung sự kiện</th>
+                    <th>Người gửi</th>
+                    <th style="width: 140px;">Thời gian</th>
+                    <th style="width: 115px;">Trạng thái</th>
+                    <th class="text-end" style="width: 240px;">Xét duyệt</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Không có yêu cầu nào trong mục này.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var req in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (req.RequestType == "Create")
+                                {
+                                    <span class="badge bg-success">Thêm mới</span>
+                                }
+                                else if (req.RequestType == "Edit")
+                                {
+                                    <span class="badge bg-warning text-dark">Chỉnh sửa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Xóa</span>
+                                }
+                            </td>
+                            <td><span class="badge bg-dark">@req.EventCode</span></td>
+                            <td>
+                                <div class="fw-medium">@req.ProposedName</div>
+                                <small class="text-muted">
+                                    @req.ProposedEventDate.ToString("dd/MM/yyyy") &bull; @req.ProposedLocation &bull; @(req.EventType?.Name ?? req.ProposedEventTypeCode)
+                                </small>
+                            </td>
+                            <td class="small">@req.RequestedByEmail</td>
+                            <td class="small text-muted">@req.RequestedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (req.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                }
+                                else if (req.Status == "Approved")
+                                {
+                                    <span class="badge bg-success">Đã duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Từ chối</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@req.Id" class="btn btn-sm btn-outline-info">Chi tiết</a>
+                                @if (req.Status == "Pending")
+                                {
+                                    <form asp-action="Approve" asp-route-id="@req.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Duyệt</button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@req.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

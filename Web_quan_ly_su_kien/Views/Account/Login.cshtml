@@ -1,0 +1,64 @@
+@model Web_quan_ly_su_kien.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold text-center mb-1">Đăng nhập</h2>
+                <p class="text-muted text-center small mb-4">Đăng nhập để quản lý và theo dõi sự kiện</p>
+
+                @if (!string.IsNullOrEmpty(returnUrl))
+                {
+                    <div class="alert alert-info py-2 small" role="alert">
+                        Vui lòng đăng nhập để tiếp tục truy cập chức năng quản lý.
+                    </div>
+                }
+
+                <form asp-action="Login" asp-route-returnUrl="@returnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-medium"></label>
+                        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-medium"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Nhập mật khẩu" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input asp-for="RememberMe" class="form-check-input" />
+                        <label asp-for="RememberMe" class="form-check-label"></label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+                </form>
+
+                <hr class="my-4" />
+
+                <div class="small bg-light border rounded p-2 mb-3">
+                    <div class="fw-semibold mb-1">Tài khoản thử nghiệm:</div>
+                    <div><strong>Admin:</strong> <code>admin@event.com</code> / <code>Admin@123</code></div>
+                    <div><strong>Người dùng:</strong> <code>user@event.com</code> / <code>User@123</code></div>
+                </div>
+
+                <div class="text-center small">
+                    Chưa có tài khoản?
+                    <a asp-action="Register" asp-route-returnUrl="@returnUrl" class="text-decoration-none fw-medium">Đăng ký ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 text-center">
+                <h1 class="h4 fw-bold text-danger mb-2">Không có quyền truy cập</h1>
+                <p class="text-muted mb-4">
+                    Chức năng này chỉ dành cho tài khoản <strong>Admin</strong>.
+                    Tài khoản người dùng chỉ có thể xem loại sự kiện, thêm/xóa sự kiện và quản lý danh sách theo dõi.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a asp-controller="Event" asp-action="Index" class="btn btn-primary">Về danh sách Sự kiện</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Về Trang chủ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

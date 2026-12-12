@@ -1,0 +1,115 @@
+@model IEnumerable<Web_quan_ly_su_kien.Models.EventRequest>
+
+@{
+    ViewData["Title"] = "Yêu cầu của tôi";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-0">Yêu cầu thêm / sửa / xóa của tôi</h1>
+        <small class="text-muted">Theo dõi trạng thái xét duyệt từ Admin cho các yêu cầu bạn đã gửi</small>
+    </div>
+    <a asp-controller="Event" asp-action="Index" class="btn btn-outline-primary">Quay lại danh sách sự kiện</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 110px;">Loại YC</th>
+                    <th style="width: 100px;">Mã SK</th>
+                    <th>Nội dung sự kiện</th>
+                    <th style="width: 145px;">Thời gian gửi</th>
+                    <th style="width: 120px;">Trạng thái</th>
+                    <th>Phản hồi của Admin</th>
+                    <th class="text-end" style="width: 120px;">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            Bạn chưa gửi yêu cầu nào.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var req in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (req.RequestType == "Create")
+                                {
+                                    <span class="badge bg-success">Thêm mới</span>
+                                }
+                                else if (req.RequestType == "Edit")
+                                {
+                                    <span class="badge bg-warning text-dark">Chỉnh sửa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Xóa</span>
+                                }
+                            </td>
+                            <td><span class="badge bg-dark">@req.EventCode</span></td>
+                            <td>
+                                <div class="fw-medium">@req.ProposedName</div>
+                                <small class="text-muted">
+                                    @req.ProposedEventDate.ToString("dd/MM/yyyy") &bull; @req.ProposedLocation &bull; @(req.EventType?.Name ?? req.ProposedEventTypeCode)
+                                </small>
+                            </td>
+                            <td class="small text-muted">@req.RequestedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                @if (req.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning text-dark">Chờ duyệt</span>
+                                }
+                                else if (req.Status == "Approved")
+                                {
+                                    <span class="badge bg-success">Đã duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Từ chối</span>
+                                }
+                            </td>
+                            <td class="small">
+                                @if (!string.IsNullOrEmpty(req.AdminNote))
+                                {
+                                    <span>@req.AdminNote</span>
+                                }
+                                else if (req.Status == "Approved")
+                                {
+                                    <span class="text-success">Đã được Admin phê duyệt</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (req.Status == "Pending")
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@req.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Hủy YC</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,138 @@
+@model Web_quan_ly_su_kien.Models.EventRequest
+@using Web_quan_ly_su_kien.Models
+
+@{
+    ViewData["Title"] = "Chi tiết yêu cầu xét duyệt";
+    var currentEvent = ViewBag.CurrentEvent as Event;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h1 class="h4 fw-bold mb-1">Chi tiết yêu cầu #@Model.Id</h1>
+                        <small class="text-muted">Người gửi: <strong>@Model.RequestedByEmail</strong> &bull; @Model.RequestedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        @if (Model.RequestType == "Create")
+                        {
+                            <span class="badge bg-success fs-6">Thêm mới</span>
+                        }
+                        else if (Model.RequestType == "Edit")
+                        {
+                            <span class="badge bg-warning text-dark fs-6">Chỉnh sửa</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger fs-6">Xóa</span>
+                        }
+
+                        @if (Model.Status == "Pending")
+                        {
+                            <span class="badge bg-secondary fs-6">Chờ duyệt</span>
+                        }
+                        else if (Model.Status == "Approved")
+                        {
+                            <span class="badge bg-primary fs-6">Đã duyệt</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-dark fs-6">Từ chối</span>
+                        }
+                    </div>
+                </div>
+                <hr />
+
+                @if (Model.RequestType == "Edit" && currentEvent != null)
+                {
+                    <h6 class="fw-semibold mb-2">So sánh thông tin thay đổi:</h6>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 170px;">Trường thông tin</th>
+                                    <th>Giá trị hiện tại</th>
+                                    <th>Giá trị đề xuất mới</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted">Mã sự kiện</td>
+                                    <td colspan="2"><span class="badge bg-dark">@Model.EventCode</span></td>
+                                </tr>
+                                <tr class="@(currentEvent.Name != Model.ProposedName ? "table-warning" : "")">
+                                    <td class="text-muted">Tên sự kiện</td>
+                                    <td>@currentEvent.Name</td>
+                                    <td class="fw-medium">@Model.ProposedName</td>
+                                </tr>
+                                <tr class="@(currentEvent.EventDate != Model.ProposedEventDate ? "table-warning" : "")">
+                                    <td class="text-muted">Ngày tổ chức</td>
+                                    <td>@currentEvent.EventDate.ToString("dd/MM/yyyy")</td>
+                                    <td class="fw-medium">@Model.ProposedEventDate.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                                <tr class="@(currentEvent.Location != Model.ProposedLocation ? "table-warning" : "")">
+                                    <td class="text-muted">Địa điểm</td>
+                                    <td>@currentEvent.Location</td>
+                                    <td class="fw-medium">@Model.ProposedLocation</td>
+                                </tr>
+                                <tr class="@(currentEvent.EventTypeCode != Model.ProposedEventTypeCode ? "table-warning" : "")">
+                                    <td class="text-muted">Loại sự kiện</td>
+                                    <td>@currentEvent.EventTypeCode - @(currentEvent.EventType?.Name)</td>
+                                    <td class="fw-medium">@Model.ProposedEventTypeCode - @(Model.EventType?.Name)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <dl class="row mb-4">
+                        <dt class="col-sm-4 text-muted">Mã sự kiện</dt>
+                        <dd class="col-sm-8"><span class="badge bg-dark">@Model.EventCode</span></dd>
+
+                        <dt class="col-sm-4 text-muted">Tên sự kiện</dt>
+                        <dd class="col-sm-8 fw-medium">@Model.ProposedName</dd>
+
+                        <dt class="col-sm-4 text-muted">Ngày tổ chức</dt>
+                        <dd class="col-sm-8">@Model.ProposedEventDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4 text-muted">Địa điểm</dt>
+                        <dd class="col-sm-8">@Model.ProposedLocation</dd>
+
+                        <dt class="col-sm-4 text-muted">Loại sự kiện</dt>
+                        <dd class="col-sm-8">@Model.ProposedEventTypeCode - @(Model.EventType?.Name ?? "Chưa phân loại")</dd>
+                    </dl>
+                }
+
+                @if (Model.Status == "Pending")
+                {
+                    <form method="post" class="border-top pt-3">
+                        <div class="mb-3">
+                            <label for="adminNote" class="form-label fw-medium">Ghi chú / Lý do xét duyệt (không bắt buộc)</label>
+                            <textarea id="adminNote" name="adminNote" class="form-control" rows="2" placeholder="Nhập ghi chú gửi cho người dùng..."></textarea>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" asp-action="Approve" asp-route-id="@Model.Id" class="btn btn-success">Phê duyệt yêu cầu</button>
+                            <button type="submit" asp-action="Reject" asp-route-id="@Model.Id" class="btn btn-danger">Từ chối yêu cầu</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                        </div>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-light border small mb-3">
+                        <div><strong>Người duyệt:</strong> @Model.ReviewedByEmail</div>
+                        <div><strong>Thời gian duyệt:</strong> @Model.ReviewedAt?.ToString("dd/MM/yyyy HH:mm")</div>
+                        @if (!string.IsNullOrEmpty(Model.AdminNote))
+                        {
+                            <div><strong>Ghi chú:</strong> @Model.AdminNote</div>
+                        }
+                    </div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại danh sách</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

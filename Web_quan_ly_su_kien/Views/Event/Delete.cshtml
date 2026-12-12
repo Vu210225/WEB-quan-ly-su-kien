@@ -1,0 +1,52 @@
+@model Web_quan_ly_su_kien.Models.Event
+
+@{
+    ViewData["Title"] = "Xóa sự kiện";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold text-danger mb-3">@(isAdmin ? "Xóa sự kiện" : "Gửi yêu cầu xóa sự kiện")</h1>
+
+                @if (isAdmin)
+                {
+                    <div class="alert alert-warning py-2 small" role="alert">
+                        Bạn có chắc chắn muốn xóa sự kiện này không? Hành động này không thể hoàn tác.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info py-2 small" role="alert">
+                        Yêu cầu xóa sự kiện của bạn sẽ được gửi tới <strong>Admin</strong> xét duyệt trước khi xóa chính thức.
+                    </div>
+                }
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Code)</dt>
+                    <dd class="col-sm-8"><span class="badge bg-dark">@Model.Code</span></dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.EventDate)</dt>
+                    <dd class="col-sm-8">@Model.EventDate.ToString("dd/MM/yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Location)</dt>
+                    <dd class="col-sm-8">@Model.Location</dd>
+
+                    <dt class="col-sm-4 text-muted">Loại sự kiện</dt>
+                    <dd class="col-sm-8">@Model.EventTypeCode - @(Model.EventType?.Name ?? "Chưa phân loại")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@Model.Code" />
+                    <button type="submit" class="btn btn-danger">@(isAdmin ? "Xác nhận xóa" : "Gửi yêu cầu xóa")</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

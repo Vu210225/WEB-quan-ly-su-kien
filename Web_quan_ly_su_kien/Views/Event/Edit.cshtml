@@ -1,0 +1,69 @@
+@model Web_quan_ly_su_kien.Models.Event
+
+@{
+    ViewData["Title"] = "Chỉnh sửa sự kiện";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold mb-1">Chỉnh sửa sự kiện</h1>
+                <p class="text-muted small mb-3">Cập nhật thông tin cho mã <span class="badge bg-dark">@Model.Code</span></p>
+
+                @if (!isAdmin)
+                {
+                    <div class="alert alert-info py-2 small" role="alert">
+                        Yêu cầu chỉnh sửa của bạn sẽ được gửi tới <strong>Admin</strong> xét duyệt trước khi áp dụng.
+                    </div>
+                }
+
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label fw-medium"></label>
+                        <input asp-for="Code" class="form-control bg-light" readonly />
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-medium"></label>
+                        <input asp-for="Name" class="form-control" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EventDate" class="form-label fw-medium"></label>
+                        <input asp-for="EventDate" class="form-control" />
+                        <span asp-validation-for="EventDate" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Location" class="form-label fw-medium"></label>
+                        <input asp-for="Location" class="form-control" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EventTypeCode" class="form-label fw-medium"></label>
+                        <select asp-for="EventTypeCode" class="form-select" asp-items="ViewBag.EventTypeCode">
+                            <option value="">-- Chọn loại sự kiện --</option>
+                        </select>
+                        <span asp-validation-for="EventTypeCode" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">@(isAdmin ? "Lưu thay đổi" : "Gửi yêu cầu sửa")</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

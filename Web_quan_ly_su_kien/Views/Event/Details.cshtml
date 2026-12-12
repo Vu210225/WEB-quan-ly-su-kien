@@ -1,0 +1,86 @@
+@model Web_quan_ly_su_kien.Models.Event
+
+@{
+    ViewData["Title"] = "Chi tiết sự kiện";
+    bool isFollowed = ViewBag.IsFollowed ?? false;
+    bool isAdmin = User.IsInRole("Admin");
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="h4 fw-bold mb-0">Chi tiết sự kiện</h1>
+                    <div class="d-flex gap-2">
+                        @if (Model.IsCreatedByUser)
+                        {
+                            <span class="badge bg-info text-dark">Người dùng thêm</span>
+                        }
+                        @if (isFollowed)
+                        {
+                            <span class="badge bg-warning text-dark">Đang theo dõi</span>
+                        }
+                    </div>
+                </div>
+                <hr />
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success py-2 small" role="alert">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Code)</dt>
+                    <dd class="col-sm-8"><span class="badge bg-dark">@Model.Code</span></dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Name)</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.Name</dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.EventDate)</dt>
+                    <dd class="col-sm-8">@Model.EventDate.ToString("dd/MM/yyyy")</dd>
+
+                    <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Location)</dt>
+                    <dd class="col-sm-8">@Model.Location</dd>
+
+                    <dt class="col-sm-4 text-muted">Loại sự kiện</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                            @Model.EventTypeCode - @(Model.EventType?.Name ?? "Chưa phân loại")
+                        </span>
+                    </dd>
+
+                    @if (isAdmin && !string.IsNullOrEmpty(Model.CreatedByEmail))
+                    {
+                        <dt class="col-sm-4 text-muted">Người tạo</dt>
+                        <dd class="col-sm-8">@Model.CreatedByEmail <small class="text-muted">(@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm"))</small></dd>
+                    }
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (!isAdmin)
+                    {
+                        @if (isFollowed)
+                        {
+                            <form asp-action="Unfollow" asp-route-id="@Model.Code" asp-route-returnUrl="@currentUrl" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-outline-danger">Xóa khỏi theo dõi</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="Follow" asp-route-id="@Model.Code" asp-route-returnUrl="@currentUrl" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-success">Theo dõi sự kiện</button>
+                            </form>
+                        }
+                    }
+                    <a asp-action="Edit" asp-route-id="@Model.Code" class="btn btn-warning">@(isAdmin ? "Sửa" : "Yêu cầu sửa")</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Code" class="btn btn-danger">@(isAdmin ? "Xóa" : "Yêu cầu xóa")</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

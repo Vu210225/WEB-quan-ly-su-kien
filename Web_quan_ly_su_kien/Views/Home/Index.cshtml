@@ -1,0 +1,174 @@
+@using Web_quan_ly_su_kien.Models
+@{
+    ViewData["Title"] = "Trang chủ";
+    var upcomingEvents = ViewBag.UpcomingEvents as List<Event> ?? new List<Event>();
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="hero-banner p-4 p-md-5 mb-4 shadow-sm">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="h2 fw-bold mb-2">Hệ thống Quản lý Sự kiện</h1>
+                <p class="mb-0 opacity-75">
+                    Xin chào <strong>@User.Identity.Name</strong>
+                    (@(isAdmin ? "Quản trị viên - Admin" : "Người dùng"))!
+                    @(isAdmin
+                        ? "Quản lý loại sự kiện, theo dõi sự kiện người dùng thêm mới và xét duyệt yêu cầu."
+                        : "Xem sự kiện, theo dõi lịch tổ chức và gửi yêu cầu thêm/sửa/xóa sự kiện tới Admin.")
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0 d-flex justify-content-md-end gap-2">
+                @if (isAdmin)
+                {
+                    <a asp-controller="EventRequest" asp-action="Index" class="btn btn-warning fw-semibold">Xét duyệt (@(ViewBag.PendingRequests ?? 0))</a>
+                }
+                <a asp-controller="Event" asp-action="Create" class="btn btn-light text-primary fw-semibold">+ Thêm sự kiện</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 stat-card h-100">
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-semibold">Loại sự kiện</div>
+                        <div class="h2 fw-bold mb-0">@(ViewBag.TotalEventTypes ?? 0)</div>
+                    </div>
+                    <a asp-controller="EventType" asp-action="Index" class="btn btn-outline-primary btn-sm">Xem</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0 stat-card-green h-100">
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                    <div>
+                        <div class="text-muted small text-uppercase fw-semibold">Tổng sự kiện</div>
+                        <div class="h2 fw-bold mb-0">@(ViewBag.TotalEvents ?? 0)</div>
+                    </div>
+                    <a asp-controller="Event" asp-action="Index" class="btn btn-outline-success btn-sm">Xem</a>
+                </div>
+            </div>
+        </div>
+
+        @if (isAdmin)
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #dc2626 !important;">
+                    <div class="card-body d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Chờ xét duyệt</div>
+                            <div class="h2 fw-bold text-danger mb-0">@(ViewBag.PendingRequests ?? 0)</div>
+                        </div>
+                        <a asp-controller="EventRequest" asp-action="Index" class="btn btn-outline-danger btn-sm">Duyệt</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #7c3aed !important;">
+                    <div class="card-body d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">SK user thêm</div>
+                            <div class="h2 fw-bold mb-0">@(ViewBag.UserAddedEvents ?? 0)</div>
+                        </div>
+                        <a asp-controller="EventRequest" asp-action="UserEvents" class="btn btn-outline-secondary btn-sm">Theo dõi</a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #f59e0b !important;">
+                    <div class="card-body d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">Đang theo dõi</div>
+                            <div class="h2 fw-bold mb-0">@(ViewBag.TotalFollowed ?? 0)</div>
+                        </div>
+                        <a asp-controller="Event" asp-action="Followed" class="btn btn-outline-warning btn-sm text-dark">Xem</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="card shadow-sm border-0 h-100" style="border-left: 4px solid #7c3aed !important;">
+                    <div class="card-body d-flex justify-content-between align-items-center p-3">
+                        <div>
+                            <div class="text-muted small text-uppercase fw-semibold">YC chờ duyệt</div>
+                            <div class="h2 fw-bold mb-0">@(ViewBag.MyPendingRequests ?? 0)</div>
+                        </div>
+                        <a asp-controller="EventRequest" asp-action="MyRequests" class="btn btn-outline-secondary btn-sm">Xem</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Một số sự kiện sắp diễn ra</h5>
+            <a asp-controller="Event" asp-action="Index" class="btn btn-sm btn-link text-decoration-none">Xem tất cả</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 110px;">Mã sự kiện</th>
+                        <th>Tên sự kiện</th>
+                        <th style="width: 140px;">Ngày tổ chức</th>
+                        <th>Địa điểm</th>
+                        <th style="width: 190px;">Loại sự kiện</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!upcomingEvents.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Chưa có dữ liệu sự kiện.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var ev in upcomingEvents)
+                        {
+                            <tr>
+                                <td><span class="badge bg-dark">@ev.Code</span></td>
+                                <td class="fw-medium">
+                                    <a asp-controller="Event" asp-action="Details" asp-route-id="@ev.Code" class="text-decoration-none">
+                                        @ev.Name
+                                    </a>
+                                </td>
+                                <td>@ev.EventDate.ToString("dd/MM/yyyy")</td>
+                                <td class="text-muted">@ev.Location</td>
+                                <td>
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                                        @(ev.EventType?.Name ?? ev.EventTypeCode)
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-8">
+            <div class="hero-banner p-4 p-md-5 text-center shadow-sm">
+                <h1 class="h2 fw-bold mb-3">Hệ thống Quản lý Sự kiện</h1>
+                <p class="mb-4 opacity-75">
+                    Quản lý loại sự kiện (TEV...), sự kiện (EV...), xét duyệt yêu cầu và danh sách theo dõi cá nhân.
+                    Vui lòng đăng nhập hoặc đăng ký tài khoản để sử dụng các chức năng.
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-light text-primary fw-semibold px-4">Đăng nhập</a>
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light px-4">Đăng ký tài khoản</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

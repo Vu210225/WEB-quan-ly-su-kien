@@ -1,0 +1,79 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  background-color: #f4f6f9;
+  color: #1f2937;
+}
+
+.navbar-custom {
+  background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.navbar-custom .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.navbar-custom .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: #ffffff;
+  border-radius: 0.75rem;
+}
+
+.card {
+  border-radius: 0.65rem;
+}
+
+.stat-card {
+  border-left: 4px solid #2563eb;
+}
+
+.stat-card-green {
+  border-left: 4px solid #16a34a;
+}
+
+.table th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.18rem rgba(37, 99, 235, 0.25);
+}
+
+.footer {
+  background-color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.validation-summary-valid {
+  display: none;
+}
+
+.validation-summary-errors ul {
+  margin-bottom: 0;
+  padding-left: 1.2rem;
+}

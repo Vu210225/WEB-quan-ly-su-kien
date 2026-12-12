@@ -1,0 +1,42 @@
+@model Web_quan_ly_su_kien.Models.EventType
+
+@{
+    ViewData["Title"] = "Thêm loại sự kiện";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold mb-1">Thêm loại sự kiện mới</h1>
+                <p class="text-muted small mb-4">Nhập mã (bắt đầu bằng TEV) và tên loại sự kiện</p>
+
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Code" class="form-label fw-medium"></label>
+                        <input asp-for="Code" class="form-control" placeholder="Ví dụ: TEV006" />
+                        <div class="form-text">Mã loại sự kiện phải bắt đầu bằng <strong>TEV</strong> (ví dụ: TEV006).</div>
+                        <span asp-validation-for="Code" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-medium"></label>
+                        <input asp-for="Name" class="form-control" placeholder="Ví dụ: Hội thảo, Âm nhạc, Thể thao..." />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">Thêm mới</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
