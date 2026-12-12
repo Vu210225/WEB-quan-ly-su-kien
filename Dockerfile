@@ -15,7 +15,11 @@ RUN dotnet publish "Web_quan_ly_su_kien.csproj" -c Release -o /app/publish /p:Us
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
 WORKDIR /app
 
+RUN mkdir -p /app/data
+
 ENV ASPNETCORE_URLS=http://+:8080
+ENV DatabaseProvider=Sqlite
+ENV ConnectionStrings__SqliteConnection="Data Source=/app/data/quanlysukien.db"
 EXPOSE 8080
 
 COPY --from=build /app/publish .

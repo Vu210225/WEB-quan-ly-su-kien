@@ -9,9 +9,27 @@ namespace Web_quan_ly_su_kien
         public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            var connectionString = builder.Configuration.GetConnectionString("Web_quan_ly_su_kienContext") ?? throw new InvalidOperationException("Connection string 'Web_quan_ly_su_kienContext' not found.");
 
-            builder.Services.AddDbContext<Web_quan_ly_su_kienContext>(options => options.UseSqlServer(connectionString));
+            var port = Environment.GetEnvironmentVariable("PORT");
+            if (!string.IsNullOrEmpty(port))
+            {
+                builder.WebHost.UseUrls($"http://+:{port}");
+            }
+
+            var dbProvider = builder.Configuration["DatabaseProvider"];
+            if (string.Equals(dbProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                var sqliteConnection = builder.Configuration.GetConnectionString("SqliteConnection")
+                    ?? "Data Source=/app/data/quanlysukien.db";
+                builder.Services.AddDbContext<Web_quan_ly_su_kienContext>(options => options.UseSqlite(sqliteConnection));
+            }
+            else
+            {
+                var connectionString = builder.Configuration.GetConnectionString("Web_quan_ly_su_kienContext")
+                    ?? throw new InvalidOperationException("Connection string 'Web_quan_ly_su_kienContext' not found.");
+                builder.Services.AddDbContext<Web_quan_ly_su_kienContext>(options => options.UseSqlServer(connectionString));
+            }
+
             builder.Services.AddIdentity<IdentityUser, IdentityRole>()
                             .AddEntityFrameworkStores<Web_quan_ly_su_kienContext>()
                             .AddDefaultTokenProviders();
@@ -41,6 +59,7 @@ namespace Web_quan_ly_su_kien
             {
                 app.UseHttpsRedirection();
             }
+
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

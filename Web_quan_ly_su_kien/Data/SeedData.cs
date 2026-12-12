@@ -15,26 +15,47 @@ namespace Web_quan_ly_su_kien.Data
 
             var logger = scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("SeedData");
 
-            const int maxRetries = 10;
-            for (int attempt = 1; attempt <= maxRetries; attempt++)
+            if (context.Database.IsSqlite())
             {
                 try
                 {
-                    if (context.Database.GetMigrations().Any())
+                    var dataSource = context.Database.GetDbConnection().DataSource;
+                    var directory = Path.GetDirectoryName(dataSource);
+                    if (!string.IsNullOrEmpty(directory))
                     {
-                        await context.Database.MigrateAsync();
+                        Directory.CreateDirectory(directory);
                     }
-                    break;
-                }
-                catch (Exception ex) when (attempt < maxRetries)
-                {
-                    logger?.LogWarning(ex, "Database chưa sẵn sàng (lần thử {Attempt}/{MaxRetries}), thử lại sau 3 giây...", attempt, maxRetries);
-                    await Task.Delay(TimeSpan.FromSeconds(3));
+                    await context.Database.EnsureCreatedAsync();
                 }
                 catch (Exception ex)
                 {
-                    logger?.LogError(ex, "Không thể kết nối hoặc migrate database.");
+                    logger?.LogError(ex, "Không thể khởi tạo cơ sở dữ liệu SQLite.");
                     return;
+                }
+            }
+            else
+            {
+                const int maxRetries = 10;
+                for (int attempt = 1; attempt <= maxRetries; attempt++)
+                {
+                    try
+                    {
+                        if (context.Database.GetMigrations().Any())
+                        {
+                            await context.Database.MigrateAsync();
+                        }
+                        break;
+                    }
+                    catch (Exception ex) when (attempt < maxRetries)
+                    {
+                        logger?.LogWarning(ex, "Database chưa sẵn sàng (lần thử {Attempt}/{MaxRetries}), thử lại sau 3 giây...", attempt, maxRetries);
+                        await Task.Delay(TimeSpan.FromSeconds(3));
+                    }
+                    catch (Exception ex)
+                    {
+                        logger?.LogError(ex, "Không thể kết nối hoặc migrate database.");
+                        return;
+                    }
                 }
             }
 

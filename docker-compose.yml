@@ -28,6 +28,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: "Production"
       ASPNETCORE_URLS: "http://+:8080"
+      DatabaseProvider: "SqlServer"
       ConnectionStrings__Web_quan_ly_su_kienContext: "Server=mssql,1433;Database=Web_quan_ly_su_kienContext;User Id=sa;Password=EventDb@123456;Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=true"
     ports:
       - "8080:8080"
