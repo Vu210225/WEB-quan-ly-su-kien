@@ -37,7 +37,10 @@ namespace Web_quan_ly_su_kien
                 app.UseHsts();
             }
 
-            app.UseHttpsRedirection();
+            if (!string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase))
+            {
+                app.UseHttpsRedirection();
+            }
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

@@ -13,12 +13,33 @@ namespace Web_quan_ly_su_kien.Data
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
+            var logger = scope.ServiceProvider.GetService<ILoggerFactory>()?.CreateLogger("SeedData");
+
+            const int maxRetries = 10;
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
+            {
+                try
+                {
+                    if (context.Database.GetMigrations().Any())
+                    {
+                        await context.Database.MigrateAsync();
+                    }
+                    break;
+                }
+                catch (Exception ex) when (attempt < maxRetries)
+                {
+                    logger?.LogWarning(ex, "Database chưa sẵn sàng (lần thử {Attempt}/{MaxRetries}), thử lại sau 3 giây...", attempt, maxRetries);
+                    await Task.Delay(TimeSpan.FromSeconds(3));
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogError(ex, "Không thể kết nối hoặc migrate database.");
+                    return;
+                }
+            }
+
             try
             {
-                if (context.Database.GetMigrations().Any())
-                {
-                    await context.Database.MigrateAsync();
-                }
 
                 // 1. Khởi tạo 2 vai trò: Admin và User
                 string[] roles = ["Admin", "User"];
