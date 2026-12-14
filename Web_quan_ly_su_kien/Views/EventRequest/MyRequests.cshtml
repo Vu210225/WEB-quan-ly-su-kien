@@ -64,10 +64,18 @@
                             </td>
                             <td><span class="badge bg-dark">@req.EventCode</span></td>
                             <td>
-                                <div class="fw-medium">@req.ProposedName</div>
-                                <small class="text-muted">
-                                    @req.ProposedEventDate.ToString("dd/MM/yyyy") &bull; @req.ProposedLocation &bull; @(req.EventType?.Name ?? req.ProposedEventTypeCode)
-                                </small>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrEmpty(req.ProposedImagePath))
+                                    {
+                                        <img src="@req.ProposedImagePath" alt="@req.ProposedName" class="rounded border" style="width: 56px; height: 40px; object-fit: cover;" />
+                                    }
+                                    <div>
+                                        <div class="fw-medium">@req.ProposedName</div>
+                                        <small class="text-muted">
+                                            @req.ProposedEventDate.ToString("dd/MM/yyyy") &bull; @req.ProposedLocation &bull; @(req.EventType?.Name ?? req.ProposedEventTypeCode)
+                                        </small>
+                                    </div>
+                                </div>
                             </td>
                             <td class="small text-muted">@req.RequestedAt.ToString("dd/MM/yyyy HH:mm")</td>
                             <td>

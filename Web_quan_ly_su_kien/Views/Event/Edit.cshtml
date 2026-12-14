@@ -6,7 +6,7 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-7">
         <div class="card shadow-sm border-0">
             <div class="card-body p-4">
                 <h1 class="h4 fw-bold mb-1">Chỉnh sửa sự kiện</h1>
@@ -19,8 +19,9 @@
                     </div>
                 }
 
-                <form asp-action="Edit" method="post">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <input type="hidden" asp-for="ImagePath" />
 
                     <div class="mb-3">
                         <label asp-for="Code" class="form-label fw-medium"></label>
@@ -34,10 +35,19 @@
                         <span asp-validation-for="Name" class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-3">
-                        <label asp-for="EventDate" class="form-label fw-medium"></label>
-                        <input asp-for="EventDate" class="form-control" />
-                        <span asp-validation-for="EventDate" class="text-danger small"></span>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="EventDate" class="form-label fw-medium"></label>
+                            <input asp-for="EventDate" class="form-control" />
+                            <span asp-validation-for="EventDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="EventTypeCode" class="form-label fw-medium"></label>
+                            <select asp-for="EventTypeCode" class="form-select" asp-items="ViewBag.EventTypeCode">
+                                <option value="">-- Chọn loại sự kiện --</option>
+                            </select>
+                            <span asp-validation-for="EventTypeCode" class="text-danger small"></span>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -47,11 +57,30 @@
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="EventTypeCode" class="form-label fw-medium"></label>
-                        <select asp-for="EventTypeCode" class="form-select" asp-items="ViewBag.EventTypeCode">
-                            <option value="">-- Chọn loại sự kiện --</option>
-                        </select>
-                        <span asp-validation-for="EventTypeCode" class="text-danger small"></span>
+                        <label asp-for="Description" class="form-label fw-medium"></label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Nhập mô tả sự kiện..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="imageFile" class="form-label fw-medium">Thay đổi hình ảnh sự kiện</label>
+                        @if (!string.IsNullOrEmpty(Model.ImagePath))
+                        {
+                            <div class="mb-2">
+                                <div class="small text-muted mb-1">Hình ảnh hiện tại:</div>
+                                <img src="@Model.ImagePath" alt="@Model.Name" class="img-thumbnail" style="max-height: 180px; object-fit: cover;" />
+                            </div>
+                        }
+                        <input type="file" id="imageFile" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp,image/*" />
+                        <div class="form-text">Để trống nếu giữ nguyên hình ảnh hiện tại. Hỗ trợ JPG, PNG, GIF, WEBP (tối đa 5MB).</div>
+                        @if (ViewData.ModelState["imageFile"]?.Errors.Count > 0)
+                        {
+                            <span class="text-danger small">@ViewData.ModelState["imageFile"]!.Errors[0].ErrorMessage</span>
+                        }
+                        <div id="imagePreviewWrapper" class="mt-2 d-none">
+                            <div class="small text-muted mb-1">Ảnh mới sẽ cập nhật:</div>
+                            <img id="imagePreview" src="#" alt="Xem trước hình ảnh mới" class="img-thumbnail" style="max-height: 200px; object-fit: cover;" />
+                        </div>
                     </div>
 
                     <div class="d-flex gap-2 mt-4">
@@ -66,4 +95,22 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('imageFile').addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            const wrapper = document.getElementById('imagePreviewWrapper');
+            const preview = document.getElementById('imagePreview');
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    preview.src = ev.target.result;
+                    wrapper.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.src = '#';
+                wrapper.classList.add('d-none');
+            }
+        });
+    </script>
 }

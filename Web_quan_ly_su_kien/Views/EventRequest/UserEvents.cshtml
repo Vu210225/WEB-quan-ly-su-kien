@@ -110,8 +110,16 @@
                         <tr>
                             <td><span class="badge bg-dark">@item.Code</span></td>
                             <td>
-                                <div class="fw-medium">@item.Name</div>
-                                <small class="text-muted">@item.Location</small>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                                    {
+                                        <img src="@item.ImagePath" alt="@item.Name" class="rounded border" style="width: 56px; height: 40px; object-fit: cover;" />
+                                    }
+                                    <div>
+                                        <div class="fw-medium">@item.Name</div>
+                                        <small class="text-muted">@item.Location</small>
+                                    </div>
+                                </div>
                             </td>
                             <td>@item.EventDate.ToString("dd/MM/yyyy")</td>
                             <td>

@@ -6,8 +6,12 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card shadow-sm border-0">
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0 overflow-hidden">
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <img src="@Model.ImagePath" alt="@Model.Name" class="w-100" style="max-height: 240px; object-fit: cover;" />
+            }
             <div class="card-body p-4">
                 <h1 class="h4 fw-bold text-danger mb-3">@(isAdmin ? "Xóa sự kiện" : "Gửi yêu cầu xóa sự kiện")</h1>
 
@@ -39,6 +43,12 @@
 
                     <dt class="col-sm-4 text-muted">Loại sự kiện</dt>
                     <dd class="col-sm-8">@Model.EventTypeCode - @(Model.EventType?.Name ?? "Chưa phân loại")</dd>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Description))
+                    {
+                        <dt class="col-sm-4 text-muted">@Html.DisplayNameFor(model => model.Description)</dt>
+                        <dd class="col-sm-8 text-muted small" style="white-space: pre-line;">@Model.Description</dd>
+                    }
                 </dl>
 
                 <form asp-action="Delete" method="post" class="d-flex gap-2">

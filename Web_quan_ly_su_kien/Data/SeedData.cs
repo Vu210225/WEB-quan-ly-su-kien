@@ -151,6 +151,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Ngày hội Trí tuệ Nhân tạo Việt Nam 2026",
                             EventDate = new DateTime(2026, 5, 15),
                             Location = "Trung tâm Hội nghị Quốc gia, Hà Nội",
+                            Description = "Sự kiện quy tụ các chuyên gia AI, doanh nghiệp công nghệ và sinh viên trao đổi về xu hướng ứng dụng trí tuệ nhân tạo năm 2026.",
                             EventTypeCode = "TEV001"
                         },
                         new Event
@@ -159,6 +160,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Workshop Lập trình Web ASP.NET Core",
                             EventDate = new DateTime(2026, 6, 8),
                             Location = "Khu Công nghệ cao TP.HCM",
+                            Description = "Buổi thực hành xây dựng ứng dụng web hiện đại với ASP.NET Core 9, Entity Framework Core và triển khai bằng Docker.",
                             EventTypeCode = "TEV001"
                         },
                         new Event
@@ -167,6 +169,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Đêm nhạc Acoustic Mùa Hè",
                             EventDate = new DateTime(2026, 6, 20),
                             Location = "Nhà hát Lớn Hà Nội",
+                            Description = "Không gian âm nhạc mộc mạc, gần gũi với sự góp mặt của nhiều ca sĩ và ban nhạc acoustic trẻ nổi tiếng.",
                             EventTypeCode = "TEV002"
                         },
                         new Event
@@ -175,6 +178,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Lễ hội Âm nhạc Biển Đà Nẵng",
                             EventDate = new DateTime(2026, 7, 12),
                             Location = "Công viên Biển Đông, Đà Nẵng",
+                            Description = "Đại nhạc hội ngoài trời bên bờ biển kết hợp ẩm thực địa phương và trình diễn ánh sáng sôi động.",
                             EventTypeCode = "TEV002"
                         },
                         new Event
@@ -183,6 +187,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Giải chạy Marathon Thành phố 2026",
                             EventDate = new DateTime(2026, 8, 2),
                             Location = "Quận 1, TP. Hồ Chí Minh",
+                            Description = "Giải chạy thường niên với các cự ly 5km, 10km, 21km và 42km nhằm lan tỏa lối sống năng động, khỏe mạnh.",
                             EventTypeCode = "TEV003"
                         },
                         new Event
@@ -191,6 +196,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Giải Cầu lông Sinh viên Mở rộng",
                             EventDate = new DateTime(2026, 9, 10),
                             Location = "Nhà thi đấu Phú Thọ, TP.HCM",
+                            Description = "Sân chơi thể thao giao lưu giữa các câu lạc bộ cầu lông sinh viên từ nhiều trường đại học trên toàn thành phố.",
                             EventTypeCode = "TEV003"
                         },
                         new Event
@@ -199,6 +205,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Triển lãm Nhiếp ảnh Sắc màu Việt Nam",
                             EventDate = new DateTime(2026, 9, 25),
                             Location = "Bảo tàng Mỹ thuật TP.HCM",
+                            Description = "Trưng bày hơn 120 tác phẩm nhiếp ảnh nghệ thuật ghi lại cảnh sắc thiên nhiên và đời sống con người ba miền.",
                             EventTypeCode = "TEV004"
                         },
                         new Event
@@ -207,6 +214,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Không gian Nghệ thuật Đương đại",
                             EventDate = new DateTime(2026, 10, 18),
                             Location = "Trung tâm Nghệ thuật VCCA, Hà Nội",
+                            Description = "Triển lãm sắp đặt, hội họa và nghệ thuật tương tác đa phương tiện dành cho cộng đồng yêu nghệ thuật.",
                             EventTypeCode = "TEV004"
                         },
                         new Event
@@ -215,6 +223,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Ngày hội Việc làm Công nghệ thông tin",
                             EventDate = new DateTime(2026, 11, 5),
                             Location = "Đại học Bách khoa TP.HCM",
+                            Description = "Cơ hội kết nối trực tiếp giữa sinh viên IT với hơn 50 doanh nghiệp phần mềm, nhận tư vấn CV và phỏng vấn tại chỗ.",
                             EventTypeCode = "TEV005"
                         },
                         new Event
@@ -223,6 +232,7 @@ namespace Web_quan_ly_su_kien.Data
                             Name = "Hội thảo Du học & Học bổng Quốc tế",
                             EventDate = new DateTime(2026, 11, 22),
                             Location = "Khách sạn Melia, Hà Nội",
+                            Description = "Chia sẻ kinh nghiệm săn học bổng, chuẩn bị hồ sơ du học châu Âu, Mỹ, Úc và gặp gỡ đại diện các trường quốc tế.",
                             EventTypeCode = "TEV005"
                         }
                     };

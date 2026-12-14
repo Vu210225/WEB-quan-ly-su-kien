@@ -44,3 +44,6 @@ bld/
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Uploaded event images (runtime user uploads)
+Web_quan_ly_su_kien/wwwroot/uploads/

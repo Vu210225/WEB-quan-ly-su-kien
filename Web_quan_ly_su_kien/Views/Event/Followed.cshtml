@@ -25,20 +25,21 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 110px;">Mã sự kiện</th>
+                    <th style="width: 85px;">Ảnh</th>
+                    <th style="width: 100px;">Mã sự kiện</th>
                     <th>Tên sự kiện</th>
-                    <th style="width: 130px;">Ngày tổ chức</th>
+                    <th style="width: 120px;">Ngày tổ chức</th>
                     <th>Địa điểm</th>
-                    <th style="width: 180px;">Loại sự kiện</th>
-                    <th style="width: 145px;">Ngày theo dõi</th>
-                    <th class="text-end" style="width: 240px;">Thao tác</th>
+                    <th style="width: 170px;">Loại sự kiện</th>
+                    <th style="width: 140px;">Ngày theo dõi</th>
+                    <th class="text-end" style="width: 230px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
                 {
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">
+                        <td colspan="8" class="text-center text-muted py-4">
                             Bạn chưa theo dõi sự kiện nào.
                             <a asp-action="Index" class="text-decoration-none fw-medium">Khám phá danh sách sự kiện</a>
                         </td>
@@ -49,10 +50,29 @@
                     @foreach (var item in Model)
                     {
                         <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Event?.ImagePath))
+                                {
+                                    <img src="@item.Event.ImagePath" alt="@item.Event.Name" class="rounded border" style="width: 64px; height: 44px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="width: 64px; height: 44px; font-size: 0.65rem;">
+                                        No image
+                                    </div>
+                                }
+                            </td>
                             <td><span class="badge bg-dark">@item.EventCode</span></td>
-                            <td class="fw-medium">@item.Event?.Name</td>
+                            <td>
+                                <div class="fw-medium">@item.Event?.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(item.Event?.Description))
+                                {
+                                    var desc = item.Event.Description.Length > 60 ? item.Event.Description.Substring(0, 60) + "..." : item.Event.Description;
+                                    <small class="text-muted">@desc</small>
+                                }
+                            </td>
                             <td>@item.Event?.EventDate.ToString("dd/MM/yyyy")</td>
-                            <td class="text-muted">@item.Event?.Location</td>
+                            <td class="text-muted small">@item.Event?.Location</td>
                             <td>
                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                                     @(item.Event?.EventType?.Name ?? item.Event?.EventTypeCode)

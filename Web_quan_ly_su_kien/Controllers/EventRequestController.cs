@@ -106,6 +106,8 @@ namespace Web_quan_ly_su_kien.Controllers
                     Name = req.ProposedName,
                     EventDate = req.ProposedEventDate,
                     Location = req.ProposedLocation,
+                    Description = req.ProposedDescription,
+                    ImagePath = req.ProposedImagePath,
                     EventTypeCode = req.ProposedEventTypeCode,
                     CreatedByUserId = req.RequestedByUserId,
                     CreatedByEmail = req.RequestedByEmail,
@@ -127,6 +129,8 @@ namespace Web_quan_ly_su_kien.Controllers
                 existing.Name = req.ProposedName;
                 existing.EventDate = req.ProposedEventDate;
                 existing.Location = req.ProposedLocation;
+                existing.Description = req.ProposedDescription;
+                existing.ImagePath = req.ProposedImagePath;
                 existing.EventTypeCode = req.ProposedEventTypeCode;
                 _context.Event.Update(existing);
                 TempData["SuccessMessage"] = $"Đã duyệt yêu cầu chỉnh sửa sự kiện {req.EventCode}.";

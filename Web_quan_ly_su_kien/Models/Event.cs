@@ -24,6 +24,14 @@ namespace Web_quan_ly_su_kien.Models
         [Display(Name = "Địa điểm")]
         public string? Location { get; set; }
 
+        [StringLength(2000, ErrorMessage = "Mô tả không được vượt quá 2000 ký tự.")]
+        [Display(Name = "Mô tả sự kiện")]
+        public string? Description { get; set; }
+
+        [StringLength(300)]
+        [Display(Name = "Hình ảnh")]
+        public string? ImagePath { get; set; }
+
         [Required(ErrorMessage = "Vui lòng chọn loại sự kiện.")]
         [StringLength(20)]
         [Display(Name = "Loại sự kiện")]

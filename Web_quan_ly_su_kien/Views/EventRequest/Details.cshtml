@@ -8,7 +8,11 @@
 
 <div class="row justify-content-center">
     <div class="col-lg-8">
-        <div class="card shadow-sm border-0">
+        <div class="card shadow-sm border-0 overflow-hidden">
+            @if (Model.RequestType != "Edit" && !string.IsNullOrEmpty(Model.ProposedImagePath))
+            {
+                <img src="@Model.ProposedImagePath" alt="@Model.ProposedName" class="w-100" style="max-height: 300px; object-fit: cover;" />
+            }
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
@@ -52,7 +56,7 @@
                         <table class="table table-bordered align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="width: 170px;">Trường thông tin</th>
+                                    <th style="width: 160px;">Trường thông tin</th>
                                     <th>Giá trị hiện tại</th>
                                     <th>Giá trị đề xuất mới</th>
                                 </tr>
@@ -82,6 +86,34 @@
                                     <td>@currentEvent.EventTypeCode - @(currentEvent.EventType?.Name)</td>
                                     <td class="fw-medium">@Model.ProposedEventTypeCode - @(Model.EventType?.Name)</td>
                                 </tr>
+                                <tr class="@(currentEvent.Description != Model.ProposedDescription ? "table-warning" : "")">
+                                    <td class="text-muted">Mô tả sự kiện</td>
+                                    <td class="small" style="white-space: pre-line;">@(string.IsNullOrWhiteSpace(currentEvent.Description) ? "Chưa có mô tả" : currentEvent.Description)</td>
+                                    <td class="small fw-medium" style="white-space: pre-line;">@(string.IsNullOrWhiteSpace(Model.ProposedDescription) ? "Chưa có mô tả" : Model.ProposedDescription)</td>
+                                </tr>
+                                <tr class="@(currentEvent.ImagePath != Model.ProposedImagePath ? "table-warning" : "")">
+                                    <td class="text-muted">Hình ảnh</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(currentEvent.ImagePath))
+                                        {
+                                            <img src="@currentEvent.ImagePath" alt="Ảnh hiện tại" class="img-thumbnail" style="max-height: 120px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Chưa có ảnh</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(Model.ProposedImagePath))
+                                        {
+                                            <img src="@Model.ProposedImagePath" alt="Ảnh đề xuất" class="img-thumbnail" style="max-height: 120px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">Chưa có ảnh</span>
+                                        }
+                                    </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -103,6 +135,18 @@
 
                         <dt class="col-sm-4 text-muted">Loại sự kiện</dt>
                         <dd class="col-sm-8">@Model.ProposedEventTypeCode - @(Model.EventType?.Name ?? "Chưa phân loại")</dd>
+
+                        <dt class="col-sm-4 text-muted">Mô tả sự kiện</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrWhiteSpace(Model.ProposedDescription))
+                            {
+                                <div class="bg-light border rounded p-3 small" style="white-space: pre-line;">@Model.ProposedDescription</div>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Chưa có mô tả.</span>
+                            }
+                        </dd>
                     </dl>
                 }
 

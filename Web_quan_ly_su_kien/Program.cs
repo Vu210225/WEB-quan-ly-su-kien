@@ -60,6 +60,7 @@ namespace Web_quan_ly_su_kien
                 app.UseHttpsRedirection();
             }
 
+            app.UseStaticFiles();
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();

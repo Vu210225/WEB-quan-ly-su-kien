@@ -34,6 +34,14 @@ namespace Web_quan_ly_su_kien.Models
         [Display(Name = "Địa điểm")]
         public string? ProposedLocation { get; set; }
 
+        [StringLength(2000)]
+        [Display(Name = "Mô tả sự kiện")]
+        public string? ProposedDescription { get; set; }
+
+        [StringLength(300)]
+        [Display(Name = "Hình ảnh")]
+        public string? ProposedImagePath { get; set; }
+
         [Required]
         [StringLength(20)]
         [Display(Name = "Loại sự kiện")]

@@ -45,7 +45,7 @@
         <div class="row g-3 align-items-center">
             <div class="col-lg-5">
                 <form asp-action="Index" method="get" class="d-flex gap-2">
-                    <input type="text" name="searchString" value="@currentSearch" class="form-control" placeholder="Tìm theo mã (EV...), tên hoặc địa điểm..." />
+                    <input type="text" name="searchString" value="@currentSearch" class="form-control" placeholder="Tìm theo mã (EV...), tên, địa điểm, mô tả..." />
                     <input type="hidden" name="sapxep" value="@currentSort" />
                     <button type="submit" class="btn btn-primary text-nowrap">Tìm kiếm</button>
                     @if (!string.IsNullOrEmpty(currentSearch) || !string.IsNullOrEmpty(currentSort))
@@ -80,23 +80,24 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 100px;">@Html.DisplayNameFor(model => model.Code)</th>
+                    <th style="width: 90px;">Ảnh</th>
+                    <th style="width: 95px;">@Html.DisplayNameFor(model => model.Code)</th>
                     <th>@Html.DisplayNameFor(model => model.Name)</th>
-                    <th style="width: 120px;">@Html.DisplayNameFor(model => model.EventDate)</th>
+                    <th style="width: 115px;">@Html.DisplayNameFor(model => model.EventDate)</th>
                     <th>@Html.DisplayNameFor(model => model.Location)</th>
-                    <th style="width: 170px;">Loại sự kiện</th>
+                    <th style="width: 165px;">Loại sự kiện</th>
                     @if (isAdmin)
                     {
-                        <th style="width: 150px;">Nguồn tạo</th>
+                        <th style="width: 140px;">Nguồn tạo</th>
                     }
-                    <th class="text-end" style="width: 290px;">Thao tác</th>
+                    <th class="text-end" style="width: 280px;">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
                 {
                     <tr>
-                        <td colspan="@(isAdmin ? 7 : 6)" class="text-center text-muted py-4">
+                        <td colspan="@(isAdmin ? 8 : 7)" class="text-center text-muted py-4">
                             Không có sự kiện nào được tìm thấy.
                         </td>
                     </tr>
@@ -106,17 +107,38 @@
                     @foreach (var item in Model)
                     {
                         bool isFollowed = followedCodes.Contains(item.Code);
+                        string shortDesc = string.IsNullOrWhiteSpace(item.Description)
+                            ? ""
+                            : (item.Description.Length > 75 ? item.Description.Substring(0, 75) + "..." : item.Description);
                         <tr>
-                            <td><span class="badge bg-dark">@item.Code</span></td>
-                            <td class="fw-medium">
-                                @item.Name
-                                @if (!isAdmin && isFollowed)
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ImagePath))
                                 {
-                                    <span class="badge bg-warning text-dark ms-1">Đang theo dõi</span>
+                                    <img src="@item.ImagePath" alt="@item.Name" class="rounded border" style="width: 72px; height: 48px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rounded border bg-light text-muted d-flex align-items-center justify-content-center" style="width: 72px; height: 48px; font-size: 0.7rem;">
+                                        No image
+                                    </div>
+                                }
+                            </td>
+                            <td><span class="badge bg-dark">@item.Code</span></td>
+                            <td>
+                                <div class="fw-medium">
+                                    @item.Name
+                                    @if (!isAdmin && isFollowed)
+                                    {
+                                        <span class="badge bg-warning text-dark ms-1">Đang theo dõi</span>
+                                    }
+                                </div>
+                                @if (!string.IsNullOrEmpty(shortDesc))
+                                {
+                                    <small class="text-muted d-block">@shortDesc</small>
                                 }
                             </td>
                             <td>@item.EventDate.ToString("dd/MM/yyyy")</td>
-                            <td class="text-muted">@item.Location</td>
+                            <td class="text-muted small">@item.Location</td>
                             <td>
                                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
                                     @(item.EventType?.Name ?? item.EventTypeCode)

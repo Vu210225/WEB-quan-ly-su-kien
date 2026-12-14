@@ -9,10 +9,14 @@ using Web_quan_ly_su_kien.Models;
 public class EventController : Controller
 {
     private readonly Web_quan_ly_su_kienContext _context;
+    private readonly IWebHostEnvironment _env;
+    private static readonly string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+    private const long MaxImageBytes = 5 * 1024 * 1024; // 5MB
 
-    public EventController(Web_quan_ly_su_kienContext context)
+    public EventController(Web_quan_ly_su_kienContext context, IWebHostEnvironment env)
     {
         _context = context;
+        _env = env;
     }
 
     // GET: Event
@@ -25,7 +29,8 @@ public class EventController : Controller
             eventList = eventList.Where(e =>
                 e.Code.Contains(searchString) ||
                 (e.Name != null && e.Name.Contains(searchString)) ||
-                (e.Location != null && e.Location.Contains(searchString)));
+                (e.Location != null && e.Location.Contains(searchString)) ||
+                (e.Description != null && e.Description.Contains(searchString)));
         }
         ViewBag.SearchString = searchString;
 
@@ -211,7 +216,7 @@ public class EventController : Controller
     // Admin -> thêm trực tiếp; Người dùng -> gửi yêu cầu chờ Admin xét duyệt
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Code,Name,EventDate,Location,EventTypeCode")] Event ev)
+    public async Task<IActionResult> Create([Bind("Code,Name,EventDate,Location,Description,EventTypeCode")] Event ev, IFormFile? imageFile)
     {
         ev.Code = (ev.Code ?? string.Empty).Trim().ToUpper();
 
@@ -224,6 +229,12 @@ public class EventController : Controller
             ModelState.AddModelError(nameof(ev.Code), "Mã sự kiện này đang có yêu cầu thêm mới chờ xét duyệt.");
         }
 
+        var (savedImagePath, imageError) = await SaveEventImageAsync(imageFile);
+        if (!string.IsNullOrEmpty(imageError))
+        {
+            ModelState.AddModelError("imageFile", imageError);
+        }
+
         if (ModelState.IsValid)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
@@ -231,6 +242,7 @@ public class EventController : Controller
 
             if (User.IsInRole("Admin"))
             {
+                ev.ImagePath = savedImagePath;
                 ev.CreatedByUserId = userId;
                 ev.CreatedByEmail = userEmail;
                 ev.CreatedAt = DateTime.Now;
@@ -251,6 +263,8 @@ public class EventController : Controller
                     ProposedName = ev.Name,
                     ProposedEventDate = ev.EventDate,
                     ProposedLocation = ev.Location,
+                    ProposedDescription = ev.Description,
+                    ProposedImagePath = savedImagePath,
                     ProposedEventTypeCode = ev.EventTypeCode,
                     RequestedByUserId = userId,
                     RequestedByEmail = userEmail,
@@ -289,26 +303,36 @@ public class EventController : Controller
     // Admin -> sửa trực tiếp; Người dùng -> gửi yêu cầu chờ Admin xét duyệt
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(string? id, [Bind("Code,Name,EventDate,Location,EventTypeCode")] Event ev)
+    public async Task<IActionResult> Edit(string? id, [Bind("Code,Name,EventDate,Location,Description,ImagePath,EventTypeCode")] Event ev, IFormFile? imageFile)
     {
         if (id != ev.Code)
         {
             return NotFound();
         }
 
+        var existing = await _context.Event.FindAsync(ev.Code);
+        if (existing == null)
+        {
+            return NotFound();
+        }
+
+        var (savedImagePath, imageError) = await SaveEventImageAsync(imageFile);
+        if (!string.IsNullOrEmpty(imageError))
+        {
+            ModelState.AddModelError("imageFile", imageError);
+        }
+
         if (ModelState.IsValid)
         {
+            var finalImagePath = !string.IsNullOrEmpty(savedImagePath) ? savedImagePath : existing.ImagePath;
+
             if (User.IsInRole("Admin"))
             {
-                var existing = await _context.Event.FindAsync(ev.Code);
-                if (existing == null)
-                {
-                    return NotFound();
-                }
-
                 existing.Name = ev.Name;
                 existing.EventDate = ev.EventDate;
                 existing.Location = ev.Location;
+                existing.Description = ev.Description;
+                existing.ImagePath = finalImagePath;
                 existing.EventTypeCode = ev.EventTypeCode;
 
                 _context.Update(existing);
@@ -329,6 +353,8 @@ public class EventController : Controller
                     ProposedName = ev.Name,
                     ProposedEventDate = ev.EventDate,
                     ProposedLocation = ev.Location,
+                    ProposedDescription = ev.Description,
+                    ProposedImagePath = finalImagePath,
                     ProposedEventTypeCode = ev.EventTypeCode,
                     RequestedByUserId = userId,
                     RequestedByEmail = userEmail,
@@ -342,6 +368,7 @@ public class EventController : Controller
             }
         }
 
+        ev.ImagePath = existing.ImagePath;
         ViewBag.EventTypeCode = new SelectList(_context.EventType.OrderBy(t => t.Code), "Code", "Name", ev.EventTypeCode);
         return View(ev);
     }
@@ -410,6 +437,8 @@ public class EventController : Controller
                     ProposedName = ev.Name,
                     ProposedEventDate = ev.EventDate,
                     ProposedLocation = ev.Location,
+                    ProposedDescription = ev.Description,
+                    ProposedImagePath = ev.ImagePath,
                     ProposedEventTypeCode = ev.EventTypeCode,
                     RequestedByUserId = userId,
                     RequestedByEmail = userEmail,
@@ -423,6 +452,40 @@ public class EventController : Controller
             TempData["SuccessMessage"] = $"Đã gửi yêu cầu xóa sự kiện {ev.Code}. Vui lòng chờ Admin xét duyệt.";
             return RedirectToAction("MyRequests", "EventRequest");
         }
+    }
+
+    private async Task<(string? Path, string? Error)> SaveEventImageAsync(IFormFile? imageFile)
+    {
+        if (imageFile == null || imageFile.Length == 0)
+        {
+            return (null, null);
+        }
+
+        var ext = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+        if (string.IsNullOrEmpty(ext) || !AllowedImageExtensions.Contains(ext))
+        {
+            return (null, "Chỉ hỗ trợ tệp hình ảnh (.jpg, .jpeg, .png, .gif, .webp).");
+        }
+
+        if (imageFile.Length > MaxImageBytes)
+        {
+            return (null, "Kích thước hình ảnh không được vượt quá 5MB.");
+        }
+
+        var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
+            ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+            : _env.WebRootPath;
+
+        var uploadDir = Path.Combine(webRoot, "uploads", "events");
+        Directory.CreateDirectory(uploadDir);
+
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+        var fullPath = Path.Combine(uploadDir, fileName);
+
+        await using var stream = new FileStream(fullPath, FileMode.Create);
+        await imageFile.CopyToAsync(stream);
+
+        return ($"/uploads/events/{fileName}", null);
     }
 
     private async Task<string> GenerateNextEventCodeAsync()
